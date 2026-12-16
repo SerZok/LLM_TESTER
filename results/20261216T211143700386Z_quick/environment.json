@@ -1,0 +1,88 @@
+{
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "logical_cpus": 3,
+  "memory_bytes": 10452434944,
+  "gpu": null,
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "docker": "Docker version 29.9.2, build a82e528",
+  "model_parameters": {
+    "enforce_quota": true,
+    "host": "http://127.0.0.1:11434",
+    "model": "qwen2.5-coder:1.5b",
+    "temperature": 0.2,
+    "seed": 42,
+    "num_predict": 128,
+    "num_ctx": 4096,
+    "timeout_seconds": 120.0,
+    "retries": 0
+  },
+  "git_commit": "e0c0040c34a96f87d7328d743872db8fb954d152",
+  "date": "2026-12-16T21:11:46.001800+00:00",
+  "compiler_and_limits": "g++ (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\nLimit                     Soft Limit           Hard Limit           Units     \nMax cpu time              unlimited            unlimited            seconds   \nMax file size             8388608              8388608              bytes     \nMax data size             unlimited            unlimited            bytes     \nMax stack size            8388608              unlimited            bytes     \nMax core file size        0                    unlimited            bytes     \nMax resident set          unlimited            unlimited            bytes     \nMax processes             64                   64                   processes \nMax open files            1024                 16384                files     \nMax locked memory         8388608              8388608              bytes     \nMax address space         268435456            268435456            bytes     \nMax file locks            unlimited            unlimited            locks     \nMax pending signals       39796                39796                signals   \nMax msgqueue size         819200               819200               bytes     \nMax nice priority         0                    0                    \nMax realtime priority     0                    0                    \nMax realtime timeout      unlimited            unlimited            us        \n",
+  "image_id": "sha256:9a062ba480f2d9473060427187c6480df1029a07540d62dd32fd056b889b6996",
+  "cpu.max": "200000 100000",
+  "memory.max": "8589934592",
+  "model": {
+    "name": "qwen2.5-coder:1.5b",
+    "model": "qwen2.5-coder:1.5b",
+    "modified_at": "2026-12-16T22:06:17.818434536+03:00",
+    "size": 986062089,
+    "digest": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen2",
+      "families": [
+        "qwen2"
+      ],
+      "parameter_size": "1.5B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 32768,
+      "embedding_length": 1536,
+      "runner": "ggml"
+    },
+    "capabilities": [
+      "completion",
+      "tools",
+      "insert"
+    ]
+  },
+  "ollama": {
+    "version": "0.40.22"
+  },
+  "hashes": {
+    "src/dcmf/mutation.py": "319fee710b4fbc86e8656752a0686a28c9912057c952988a65a23fdbad155d9b",
+    "src/dcmf/metrics.py": "f57933d108a6061ca071a9e06c6d02a909f50e1c4f7fcc44c604d318324b848c",
+    "src/dcmf/oracle.py": "55547e712e4d80c7963d850486f99dd8b2d486c510c439f06f8e61c0dac51998",
+    "src/dcmf/cli.py": "7ebf1764fa010af0eb0600c8a95e8f98153725039bb08319e73381a5c47e2070",
+    "src/dcmf/prompts.py": "e78e76168562a39f255368e2579180bf3063fa452390d4b0652ba6f19c41bf10",
+    "src/dcmf/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+    "src/dcmf/analysis_report.py": "11d5f08737b561c980202dc4dfd5961fbcd112892e94ba7228cf69f2f0f4efa1",
+    "src/dcmf/reporting.py": "91c4f7b397d699629b16bbf91cfb068f488c4f182c8032c37c5614156981ead5",
+    "src/dcmf/sandbox.py": "05ac78a1320ca1a3d734e88c1e86fde4c491fe661bd42a656017ebf560359265",
+    "src/dcmf/differential.py": "797b97b08cfc8749090b5b2c991f401dba3a1264081671e33e067094be65e222",
+    "src/dcmf/strategies.py": "896ed9c56cbc1145cacc2161f061ba426e6c752cf177e77a89428a943270fb9f",
+    "src/dcmf/experiment.py": "de3f4547499d3cb50f1cb4c3527bd8fe64729e494539ae301edaeada9ded2810",
+    "src/dcmf/trial.py": "b5e54faf7e3d7ad2ffb30e0cf0b60bd70d0afb4598e5a6e4ca407630b0453e47",
+    "src/dcmf/config.py": "70d340b8dac83505b59d8afe3eac352679746a6f6e6019889050d93aa0c0e6cb",
+    "src/dcmf/schemas.py": "781ee7d571a34cf8f41209124ee2dcf03d71b76ff4a63e94059c6e7d59895219",
+    "src/dcmf/__init__.py": "995e724188ead2da70b1c31390944f1e81f43f0ed2c5e6239df6d44e0ba460c6",
+    "src/dcmf/evaluator.py": "f1ee62d77ae561c93717b8ecf265e38e74e933561c55a613e3d7283abb3f35ab",
+    "src/dcmf/domains.py": "e038524a46bc137c66f6e985b96ddfa3027c3a7a5eaca2c5f698db1a829534d9",
+    "src/dcmf/ollama_client.py": "b0e75f26cfa1203094ec4472128d6ba49d378b99d8422164e83109b02d944081",
+    "benchmarks/interval/oracle.py": "9c6c35a33f01a0fe9b9430630c3b0cfb1d61beddaebf793034ff80cc8e60263a",
+    "benchmarks/interval/initial_tests.json": "f991d1fce3b2f336dcfa7526548c3d587b0fbee0b349612506c46e6ad4cb97c4",
+    "benchmarks/interval/program.cpp": "a97f47de2e0815d146ba798575e24b4d647561ebe4a5fa355815f4a6fa2de700",
+    "benchmarks/interval/specification.md": "03e8cb8306116f144e74ce8a45dc8fe760d1038ed3c0748965fa17a473f92cd9",
+    "benchmarks/interval/metadata.yaml": "35a6de91f06c5504eeb5ef1179fd4e24a732e7b4ec45f377faa79feb81cad5f2",
+    "benchmarks/shipping_cost/oracle.py": "6593556dbe0b4a2c2ae2a1fc2c9f588189c928024c2466af245e176b6f0a3e66",
+    "benchmarks/shipping_cost/initial_tests.json": "22cb8c236de83c25a1b403acc5b5e5d800a586aa3ebca2a55b71f231425068f4",
+    "benchmarks/shipping_cost/mutations.json": "d6c8e8d8f5459aea56e7205716cfc04c6039addf2c2dab005d3ecf6f5cc20ceb",
+    "benchmarks/shipping_cost/program.cpp": "921dc439f388a5017b8bf7438a9c26d50bc23861e6e8484cb88e05fcf55a78a8",
+    "benchmarks/shipping_cost/specification.md": "d57b0ef14317408ac9cccb5b30072997652a09212f6ece9bd3b250d16d76c43d",
+    "benchmarks/shipping_cost/verification.json": "8178f5e51037aa52ba2ced4f8eb1e7f30baf1de6328834b7ec7373b943c86ca4",
+    "benchmarks/shipping_cost/metadata.yaml": "e605b055828159d0a623de3683517a924ea98067e688e9b5c798717ffc4d5c5d"
+  },
+  "experiment_seconds": 92.72742451800059
+}

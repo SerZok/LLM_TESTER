@@ -1,0 +1,43 @@
+run_name: quick
+benchmark_ids:
+- interval
+- shipping_cost
+strategies:
+- S0
+- S1
+- S2
+- S3
+- S4
+- S5
+- S6
+- S7
+budgets:
+- 3
+max_executions: 12
+max_iterations: 2
+boundary_fraction: 0.5
+exhaustive_limit: 12
+extended_mutations: true
+repeats: 1
+target_mutant_limit: null
+max_requests: 2
+max_generated_tests: 20
+ollama:
+  enforce_quota: true
+  host: http://127.0.0.1:11434
+  model: qwen2.5-coder:1.5b
+  temperature: 0.2
+  seed: 42
+  num_predict: 128
+  num_ctx: 4096
+  timeout_seconds: 120.0
+  retries: 0
+sandbox:
+  use_docker: true
+  cgroups: false
+  image: dcmf-local:gcc14
+  compile_timeout_seconds: 30.0
+  run_timeout_seconds: 2.0
+  memory_limit: 256m
+  cpus: '1'
+  pids_limit: 64
