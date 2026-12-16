@@ -16,8 +16,13 @@ def test_relational_boundary_truth_tables():
         assert condition == "score == 60"
         assert variables == ["score"]
         for score in range(55, 66):
-            original_value = {"score": score}
-            assert ((score >= 60) != (score > 60)) == (score == 60) if original == ">=" else True
+            values = {
+                ">=": score >= 60,
+                ">": score > 60,
+                "<=": score <= 60,
+                "<": score < 60,
+            }
+            assert (values[original] != values[mutated]) == (score == 60)
 
 
 def test_equality_mutation_condition_is_true():

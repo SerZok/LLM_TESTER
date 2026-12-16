@@ -1,11 +1,5 @@
 def evaluate(input_text: str) -> str:
-    amount, is_member = map(int, input_text.split())
-    if amount >= 500 and is_member == 1:
-        discount = 30
-    elif amount >= 500:
-        discount = 20
-    elif is_member == 1:
-        discount = 10
-    else:
-        discount = 0
-    return str(discount)
+    amount, member = map(int, input_text.split())
+    if not 0 <= amount <= 1000 or member not in (0, 1):
+        raise ValueError("outside domain")
+    return str(20 * (amount >= 500) + 10 * member)

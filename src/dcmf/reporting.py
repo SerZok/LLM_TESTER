@@ -1,56 +1,68 @@
-from __future__ import annotations
-
-import json
 from pathlib import Path
+
+import matplotlib
 import pandas as pd
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
-def generate_report(run_dir: str | Path) -> None:
-    run_dir = Path(run_dir)
-    figures = run_dir / "figures"
-    figures.mkdir(parents=True, exist_ok=True)
-    metrics_path = run_dir / "metrics.csv"
-    if not metrics_path.exists():
-        return
-    frame = pd.read_csv(metrics_path)
-    if frame.empty:
-        return
-    numeric_group = ["strategy", "program_id", "initial_mutation_score", "final_mutation_score",
-                     "delta_mutation_score", "prompt_eval_count", "eval_count"]
-    for column in numeric_group:
-        if column not in frame.columns:
-            frame[column] = 0 if column not in ("strategy", "program_id") else ""
-    grouped = frame.groupby(["program_id", "strategy"], as_index=False).agg({
-        "final_mutation_score": "mean",
-        "delta_mutation_score": "mean",
-        "prompt_eval_count": "sum",
-        "eval_count": "sum",
-    })
-    plt.figure(figsize=(9, 5))
-    pivot = grouped.pivot(index="program_id", columns="strategy", values="final_mutation_score")
-    pivot.plot(kind="bar", ax=plt.gca())
-    plt.ylabel("Final Mutation Score (%)")
-    plt.xticks(rotation=30, ha="right")
-    plt.tight_layout()
-    plt.savefig(figures / "mutation_score.png", dpi=300)
-    plt.savefig(figures / "mutation_score.svg")
-    plt.close()
-
-    summary = {
-        "rows": len(frame),
-        "strategies": sorted(frame["strategy"].dropna().unique().tolist()),
-        "programs": sorted(frame["program_id"].dropna().unique().tolist()),
-    }
-    (run_dir / "summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    report_path = run_dir / "report.md"
-    report_path.write_text(
-        "# Отчёт экспериментального запуска\n\n"
-        f"- Стратегии: {', '.join(summary['strategies'])}\n"
-        f"- Программы: {', '.join(summary['programs'])}\n"
-        "- Сводка основана только на сохранённых фактических измерениях.\n"
-        "- Малый размер выборки не позволяет делать выводы о статистической значимости.\n",
-        encoding="utf-8",
-    )
+def generate_report(run_dir):
+    root = Path(run_dir)
+    figures = root / "figures"
+    figures.mkdir(exist_ok=True)
+    data = pd.read_csv(root / "metrics.csv")
+    frame = data[data.complete].copy()
+    frame["tokens"] = frame.prompt_eval_count + frame.eval_count
+    frame.loc[frame.missing_usage > 0, "tokens"] = float("nan")
+    grouped = frame.groupby(["program_id", "strategy"])
+    summary = grouped.mean(numeric_only=True).drop(columns=["repeat", "complete"])
+    summary["repeats"] = grouped.size()
+    summary.to_csv(root / "summary.csv")
+    summary.reset_index().to_json(root / "summary.json", orient="records", indent=2)
+    plots = [
+        ("mutation_score", "final_mutation_score", "Итоговый MS, %", None),
+        ("delta", "delta_mutation_score", "Прирост MS, п. п.", None),
+        ("tokens", "tokens", "Входные и выходные токены", None),
+        ("time", "total_seconds", "Время стратегии, с", None),
+        ("s2_s3", "delta_mutation_score", "S2 и S3 · прирост MS, п. п.", ["S2", "S3"]),
+        ("s3_s4", "delta_mutation_score", "S3 и S4 · прирост MS, п. п.", ["S3", "S4"]),
+    ]
+    lines = [
+        "# Отчёт запуска",
+        "",
+        "Средние по завершённым повторам. Незавершённых строк — "
+        + str(len(data) - len(frame))
+        + ".",
+        "",
+        "|Программа|Стратегия|n|MS до, %|MS после, %|Δ, п. п.|Токены|Время, с|",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for (p, s), r in summary.iterrows():
+        lines.append(
+            f"|{p}|{s}|{r.repeats:.0f}|{r.initial_mutation_score:.2f}|{r.final_mutation_score:.2f}|{r.delta_mutation_score:.2f}|{r.tokens:.1f}|{r.total_seconds:.2f}|"
+        )
+    lines += [
+        "",
+        "Небольшая выборка допускает только описательное сравнение. Для S4 эффективность на токен не определена.",
+        "",
+    ]
+    for name, col, title, pair in plots:
+        fig, ax = plt.subplots(figsize=(9, 4.5), layout="constrained")
+        if not summary.empty and (not pair or set(pair) <= set(frame.strategy)):
+            wide = summary[col].unstack()
+            wide = wide[pair] if pair else wide
+            wide.plot.bar(ax=ax, rot=0, color=[f"C{s[1]}" for s in wide.columns])
+            ax.legend(title=None, ncol=len(wide.columns))
+            ax.set_xlabel("")
+            ax.set_ylim(bottom=0, top=max(1, wide.max().max() * 1.25))
+            ax.grid(axis="y", alpha=0.2)
+            ax.set_axisbelow(True)
+        else:
+            ax.text(0.5, 0.5, "Недостаточно данных", ha="center")
+        ax.set_title(title)
+        for ext in ["png", "svg"]:
+            fig.savefig(figures / f"{name}.{ext}", dpi=160)
+        plt.close(fig)
+        lines.append(f"![{title}](figures/{name}.png)\n")
+    (root / "report.md").write_text("\n".join(lines))

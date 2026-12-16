@@ -4,3 +4,5 @@ input_ranges:
   - name: n
     min: 0
     max: 20
+  - {name: threshold, min: -100, max: 100}
+  - {name: value, min: -100, max: 100}

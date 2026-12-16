@@ -1,0 +1,8 @@
+run_name: pilot
+benchmark_ids: [threshold, interval, triangle, discount, array_count]
+strategies: [S0, S1, S2, S3, S4]
+repeats: 3
+target_mutant_limit: null
+max_requests: 10
+max_generated_tests: 30
+sandbox: {image: "dcmf-local:gcc14", cgroups: false}

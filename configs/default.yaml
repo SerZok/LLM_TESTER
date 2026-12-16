@@ -13,7 +13,7 @@ ollama:
   num_predict: 512
   num_ctx: 4096
   timeout_seconds: 120
-  retries: 2
+  retries: 0
 sandbox:
   use_docker: true
   compile_timeout_seconds: 30

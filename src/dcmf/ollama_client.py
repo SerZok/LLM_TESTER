@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import json
 import time
-import urllib.request
 import urllib.error
+import urllib.request
 from typing import Any
+
 from .config import OllamaConfig
 from .schemas import OllamaUsage
 
@@ -17,60 +18,67 @@ class OllamaClient:
     def __init__(self, config: OllamaConfig):
         self.config = config
 
-    def generate(self, prompt: str) -> tuple[list[dict[str, str]], OllamaUsage, dict[str, Any]]:
+    def generate(
+        self, prompt: str, seed: int
+    ) -> tuple[list[dict[str, str]], OllamaUsage, dict[str, Any]]:
         payload = {
             "model": self.config.model,
             "prompt": prompt,
             "stream": False,
-            "format": "json",
+            "format": {
+                "type": "object",
+                "required": ["test_cases"],
+                "properties": {
+                    "test_cases": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": ["input"],
+                            "properties": {"input": {"type": "string"}},
+                        },
+                    }
+                },
+            },
             "options": {
                 "temperature": self.config.temperature,
-                "seed": self.config.seed,
+                "seed": seed,
                 "num_predict": self.config.num_predict,
                 "num_ctx": self.config.num_ctx,
             },
         }
-        last_error: Exception | None = None
         started = time.monotonic()
-        for attempt in range(self.config.retries + 1):
-            try:
-                request = urllib.request.Request(
-                    f"{self.config.host.rstrip('/')}/api/generate",
-                    data=json.dumps(payload).encode("utf-8"),
-                    headers={"Content-Type": "application/json"},
-                    method="POST",
-                )
-                with urllib.request.urlopen(request, timeout=self.config.timeout_seconds) as response:
-                    raw = response.read().decode("utf-8")
-                result = json.loads(raw)
-                usage = OllamaUsage(
-                    prompt_eval_count=result.get("prompt_eval_count"),
-                    eval_count=result.get("eval_count"),
-                    prompt_eval_duration=result.get("prompt_eval_duration"),
-                    eval_duration=result.get("eval_duration"),
-                    total_duration=result.get("total_duration"),
-                    load_duration=result.get("load_duration"),
-                )
-                text = result.get("response", "")
-                try:
-                    parsed = json.loads(text)
-                except json.JSONDecodeError as exc:
-                    raise OllamaError(f"invalid JSON response: {exc}") from exc
-                test_cases = parsed.get("test_cases")
-                if not isinstance(test_cases, list):
-                    raise OllamaError("response does not contain a test_cases array")
-                tests = []
-                for item in test_cases:
-                    if isinstance(item, dict) and isinstance(item.get("input"), str):
-                        tests.append({"input": item["input"]})
-                return tests, usage, {
-                    "duration_seconds": time.monotonic() - started,
-                    "attempt": attempt + 1,
-                    "raw_response": text,
-                }
-            except (OllamaError, json.JSONDecodeError, urllib.error.URLError) as exc:
-                last_error = exc
-        raise OllamaError(f"Ollama generation failed after {self.config.retries + 1} attempts: {last_error}")
+        request = urllib.request.Request(
+            f"{self.config.host.rstrip('/')}/api/generate",
+            data=json.dumps(payload).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(
+                request, timeout=self.config.timeout_seconds
+            ) as response:
+                result = json.load(response)
+        except (ValueError, OSError) as exc:
+            raise OllamaError(str(exc)) from exc
+        if not isinstance(result, dict) or not result.get("done"):
+            raise OllamaError(f"incomplete response: {result}")
+        usage = OllamaUsage.model_validate(result)
+        text = result.get("response", "")
+        try:
+            parsed = json.loads(text)
+        except (TypeError, ValueError):
+            parsed = None
+        tests = parsed.get("test_cases") if isinstance(parsed, dict) else None
+        malformed = not isinstance(tests, list)
+        return (
+            ([] if malformed else tests),
+            usage,
+            {
+                "duration_seconds": time.monotonic() - started,
+                "raw_response": text,
+                "done_reason": result.get("done_reason"),
+                "malformed": malformed,
+            },
+        )
 
     def check(self) -> dict[str, Any]:
         request = urllib.request.Request(f"{self.config.host.rstrip('/')}/api/tags")
