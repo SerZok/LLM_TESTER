@@ -3,5 +3,6 @@ benchmark_ids: [threshold, interval, triangle, discount, array_count]
 strategies: [S0, S1, S2, S3, S4]
 repeats: 3
 target_mutant_limit: null
-max_requests: 10
-max_generated_tests: 30
+max_requests: 4
+max_generated_tests: 4
+ollama: {num_predict: 128, enforce_quota: true}

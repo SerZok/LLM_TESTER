@@ -19,7 +19,7 @@ class OllamaClient:
         self.config = config
 
     def generate(
-        self, prompt: str, seed: int
+        self, prompt: str, seed: int, quota: int
     ) -> tuple[list[dict[str, str]], OllamaUsage, dict[str, Any]]:
         payload = {
             "model": self.config.model,
@@ -46,6 +46,10 @@ class OllamaClient:
                 "num_ctx": self.config.num_ctx,
             },
         }
+        if self.config.enforce_quota:
+            payload["format"]["properties"]["test_cases"].update(
+                minItems=quota, maxItems=quota
+            )
         started = time.monotonic()
         request = urllib.request.Request(
             f"{self.config.host.rstrip('/')}/api/generate",

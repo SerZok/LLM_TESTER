@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 
 
 class OllamaConfig(BaseModel):
+    enforce_quota: bool = True
     host: str = "http://127.0.0.1:11434"
     model: str = "qwen2.5-coder:1.5b"
     temperature: float = 0.2

@@ -123,6 +123,10 @@ class ExperimentRunner:
             )
             payload = json.loads(prompt)
             payload["rules"].append(f"Propose {quota} distinct new test cases.")
+            if cfg.ollama.enforce_quota:
+                payload["rules"].append(
+                    "Exclude every input from initial_tests. Try to reveal observable changes in output under mutations."
+                )
             prompt = json.dumps(payload, ensure_ascii=False)
             req = {
                 "mutant_id": m.mutant_id,
@@ -132,7 +136,7 @@ class ExperimentRunner:
             }
             counts["llm_requests"] += 1
             try:
-                tests, usage, info = self.client.generate(prompt, seed)
+                tests, usage, info = self.client.generate(prompt, seed, quota)
             except OllamaError as exc:
                 self.emit("requests", {**req, "error": str(exc)})
                 counts["request_errors"] += 1

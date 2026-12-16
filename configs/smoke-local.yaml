@@ -6,4 +6,4 @@ target_mutant_limit: 3
 max_requests: 3
 max_generated_tests: 3
 sandbox: {image: "dcmf-local:gcc14", cgroups: false}
-ollama: {num_predict: 128}
+ollama: {num_predict: 128, enforce_quota: false}
