@@ -65,4 +65,4 @@ def generate_report(run_dir):
             fig.savefig(figures / f"{name}.{ext}", dpi=160)
         plt.close(fig)
         lines.append(f"![{title}](figures/{name}.png)\n")
-    (root / "report.md").write_text("\n".join(lines))
+    (root / "report.md").write_text("\n".join(lines), encoding="utf-8")

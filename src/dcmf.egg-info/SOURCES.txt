@@ -23,5 +23,7 @@ src/dcmf.egg-info/entry_points.txt
 src/dcmf.egg-info/requires.txt
 src/dcmf.egg-info/top_level.txt
 tests/test_differential.py
+tests/test_docker.py
 tests/test_mutation.py
 tests/test_oracle.py
+tests/test_protocol.py
