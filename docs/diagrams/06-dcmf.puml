@@ -1,0 +1,40 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #17324D
+skinparam arrowColor #396684
+skinparam backgroundColor white
+skinparam titleFontColor #123955
+skinparam titleFontSize 19
+skinparam padding 5
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+title 06   /   Как вычисляется условие различимости
+start
+:Найти условие if, while или for,\nпропуская комментарии и литералы;
+if (Грамматика поддержана?) then (да)
+  :Выбрать один оператор и заменить его\nпо точному смещению в исходнике;
+else (нет)
+  #FCE1DE:Пропустить условие;
+  stop
+endif
+:Выделить исходное выражение C\nи изменённое выражение Cm;
+switch (Что изменилось?)
+case (Строгость сравнения)
+  :D = равенство операндов\nНапример, score == 60;
+case (Инверсия равенства)
+  :D = true\nЗначения всегда различны;
+case (Логическая связка)
+  :D = C XOR Cm\nДля двух предикатов\nдостаточно их XOR;
+endswitch
+#D6F4EC:Сохранить D в DifferentialContext;
+:Добавить D к промпту S2,\nчтобы получить промпт S3;
+note right
+  Условие описывает локальное различие.
+  Изменения вывода
+  проверяются на конкретных входах.
+end note
+stop
+@enduml

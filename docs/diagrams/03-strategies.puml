@@ -1,0 +1,36 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #17324D
+skinparam arrowColor #396684
+skinparam backgroundColor white
+skinparam titleFontColor #123955
+skinparam titleFontSize 19
+skinparam padding 5
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+title 03   /   Какие данные получает каждая стратегия
+rectangle "Одинаковый лимит входов для каждой стратегии в одном повторе" as budget #D6F4EC
+rectangle "S0–S3   ·   исходник, спецификация, начальные тесты и общие правила" as base
+rectangle "S0\nБез сведений\nо целевом мутанте" as s0
+rectangle "S1\nПолный код\nмутанта" as s1
+rectangle "S2\nОператоры и выражения\nдо и после замены" as s2
+rectangle "S3   ·   DCMF\nДанные S2 и условие\nлокальной различимости" as s3 #D6F4EC
+rectangle "S4   ·   без LLM\nГраницы из метаданных,\nконстанты и соседние значения" as s4 #FFF1D6
+rectangle "Ollama   ·   один запрос на выбранную цель\nОтвет содержит только входы" as llm
+rectangle "Общая проверка входов и оценка мутантов" as check #D6F4EC
+budget --> base
+budget --> s4
+base --> s0
+base --> s1
+base --> s2
+base --> s3
+s0 --> llm
+s1 --> llm
+s2 --> llm
+s3 --> llm
+llm --> check
+s4 --> check
+@enduml

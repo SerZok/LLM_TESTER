@@ -1,0 +1,46 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #17324D
+skinparam arrowColor #396684
+skinparam backgroundColor white
+skinparam titleFontColor #123955
+skinparam titleFontSize 19
+skinparam padding 5
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+title 04   /   Как один вход обнаруживает мутанта Threshold
+hide footbox
+participant "ExperimentRunner" as R
+participant "Ollama" as M #FFF1D6
+participant "Оракул Python" as O #D6F4EC
+participant "Benchmark" as B
+participant "C++ в Docker" as D #FFF1D6
+== Подготовка ==
+note over R,D
+  На входах 59, 100 и 0 обе версии дают одинаковые ответы.
+  Замена score >= 60 на score > 60 остаётся незамеченной.
+end note
+== S3   ·   генерация ==
+R -> R : Вычислить условие score == 60 через build_context()
+R -> M : Контекст S2 и условие различимости
+M --> R : Среди предложений есть 60
+R -> R : Привести запись к стандартному виду
+R -> O : evaluate("60")
+O --> R : Ожидается PASS
+R -> R : Проверить, что вход новый
+== Проверка одного входа ==
+R -> B : Проверить оригинал
+B -> D : score >= 60, вход 60
+D --> B : PASS
+B --> R : Ответ совпал с оракулом
+R -> B : Проверить мутанта
+B -> D : score > 60, вход 60
+D --> B : FAIL
+B --> R : killed — ответ отличается от PASS
+note over R,B #D6F4EC
+  Обнаружен 1 из 1 мутантов. MS вырос с 0 до 100 %.
+end note
+@enduml

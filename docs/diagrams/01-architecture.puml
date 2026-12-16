@@ -1,0 +1,39 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #17324D
+skinparam arrowColor #396684
+skinparam backgroundColor white
+skinparam titleFontColor #123955
+skinparam titleFontSize 19
+skinparam padding 5
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+title 01   /   Из чего состоит стенд DCMF
+actor "Исследователь" as user
+component "Командная строка\ncli.py" as cli
+file "Профиль YAML\nSmoke или Pilot" as cfg
+component "ExperimentRunner\nУправление экспериментом" as runner #D6F4EC
+component "Benchmark\nПодготовка и оценка" as bench
+component "Генерация входов\nS0–S3  ·  промпты\nS4  ·  граничные значения" as gen
+component "Отчётность\nreporting.py" as rep
+folder "benchmarks/\nКод, спецификация,\nтесты, оракул, диапазоны" as files
+component "Мутации и условия\nmutation.py\ndifferential.py" as mut
+node "Docker без сети\nGCC и программы C++" as box #FFF1D6
+node "Локальная Ollama\nQwen2.5-Coder" as llm #FFF1D6
+folder "results/<run_id>/\nЖурналы, CSV, отчёт,\nграфики PNG и SVG" as out #D6F4EC
+user -right-> cli : запускает
+cli -right-> cfg : читает
+cli --> runner : run()
+runner --> bench : готовит задачу
+runner --> gen : запрашивает входы
+runner --> rep : строит отчёт
+bench --> files : читает
+bench --> mut : создаёт мутантов
+bench --> box : через CppSandbox
+gen --> llm : только S0–S3
+rep --> out : сводка и графики
+runner ..> out : журналы и метрики
+@enduml

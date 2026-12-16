@@ -1,0 +1,43 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #17324D
+skinparam arrowColor #396684
+skinparam backgroundColor white
+skinparam titleFontColor #123955
+skinparam titleFontSize 19
+skinparam padding 5
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+title 02   /   Как проходит эксперимент
+start
+:Прочитать YAML и создать каталог запуска;
+:Запустить Docker и проверить окружение;
+while (Остались программы?) is (да)
+  :Загрузить очередную программу и начальные тесты;
+  :Сверить оригинал с независимым оракулом;
+  if (Проверка пройдена?) then (да)
+    :Создать мутантов и выполнить начальные тесты;
+  else (нет)
+    #FCE1DE:Записать ошибку оригинала;
+    stop
+  endif
+  if (Нет определённых исходов\nили сбой инфраструктуры?) then (да)
+    #FCE1DE:Остановить эксперимент;
+    stop
+  else (нет)
+    #D6F4EC:Зафиксировать знаменатель MS,\nвыживших мутантов и цели генерации;
+  endif
+  while (Остались пары «повтор, стратегия»?) is (да)
+    :Начать с исходного набора выживших;
+    :Сгенерировать входы в пределах бюджета;
+    :Отсеять ошибки и дубликаты;
+    :Проверить оригинал и выживших мутантов\nна каждом новом корректном входе;
+    #D6F4EC:Записать метрики и контрольную точку;
+  endwhile (нет)
+endwhile (нет)
+:Завершить контейнер и сформировать отчёт;
+stop
+@enduml

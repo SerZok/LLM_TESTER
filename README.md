@@ -53,6 +53,7 @@ python scripts/audit.py "$RUN"
 
 - [Методика и метрики](docs/methodology.md)
 - [Архитектура](docs/architecture.md)
+- [Как работает DCMF — шесть диаграмм PlantUML](docs/diagrams/README.md)
 - [Алгоритм DCMF](docs/differential_context.md)
 - [Ограничения](docs/limitations.md)
 - [Фактические результаты](docs/experiment_results.md)

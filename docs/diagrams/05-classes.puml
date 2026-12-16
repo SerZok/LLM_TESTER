@@ -1,0 +1,80 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #17324D
+skinparam arrowColor #396684
+skinparam backgroundColor white
+skinparam titleFontColor #123955
+skinparam titleFontSize 19
+skinparam padding 5
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+title 05   /   Основные классы Python
+hide empty members
+class ExperimentConfig {
+  benchmark_ids
+  strategies
+  repeats
+  target_mutant_limit
+  max_requests
+  max_generated_tests
+}
+class OllamaConfig
+class SandboxConfig
+class ExperimentRunner #D6F4EC {
+  run()
+  trial()
+  generate()
+  emit()
+}
+class Benchmark {
+  source
+  inputs
+  survivors
+  targets
+  denominator
+  evaluate()
+}
+class CppSandbox {
+  compile_and_run()
+}
+class ExecutionResult {
+  status
+  stdout
+  stderr
+  duration_seconds
+}
+class OllamaClient {
+  check()
+  generate()
+}
+class OllamaUsage {
+  prompt_eval_count
+  eval_count
+}
+class Mutant {
+  mutant_id
+  original_expression
+  mutated_expression
+  source_code
+}
+class DifferentialContext #D6F4EC {
+  mutation_id
+  distinguishing_condition
+  target_variables
+  status
+}
+ExperimentConfig *-- OllamaConfig
+ExperimentConfig *-- SandboxConfig
+ExperimentRunner -left-> ExperimentConfig : читает
+ExperimentRunner *-- OllamaClient
+ExperimentRunner *-- CppSandbox
+ExperimentRunner ..> Benchmark : создаёт
+Benchmark -left-> CppSandbox : использует
+Benchmark o-- "0..*" Mutant : выжившие
+CppSandbox ..> ExecutionResult : возвращает
+OllamaClient ..> OllamaUsage : возвращает с ответом
+DifferentialContext .up.> Mutant : строится по мутанту
+@enduml
