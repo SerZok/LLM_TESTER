@@ -13,10 +13,14 @@ class Benchmark:
     def __init__(self, path, sandbox, limit, emit, config=None):
         self.program = path.name
         self.sandbox = sandbox
-        self.source = (path / "program.cpp").read_text()
-        self.spec = (path / "specification.md").read_text()
-        self.metadata = yaml.safe_load((path / "metadata.yaml").read_text())
-        self.initial = json.loads((path / "initial_tests.json").read_text())
+        self.source = (path / "program.cpp").read_text(encoding="utf-8")
+        self.spec = (path / "specification.md").read_text(encoding="utf-8")
+        self.metadata = yaml.safe_load(
+            (path / "metadata.yaml").read_text(encoding="utf-8")
+        )
+        self.initial = json.loads(
+            (path / "initial_tests.json").read_text(encoding="utf-8")
+        )
         self.oracle = load_oracle(path / "oracle.py")
         self.inputs = {normalize(self.metadata, item["input"]) for item in self.initial}
         checks = []

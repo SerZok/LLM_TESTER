@@ -39,7 +39,7 @@ def command(*args):
 
 def write_json(path, value):
     temp = path.with_suffix(".tmp")
-    temp.write_text(json.dumps(value, ensure_ascii=False, indent=2))
+    temp.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
     temp.replace(path)
 
 
@@ -62,7 +62,9 @@ class ExperimentRunner:
             next(
                 (
                     x.split(":")[-1].strip()
-                    for x in Path("/proc/cpuinfo").read_text().splitlines()
+                    for x in Path("/proc/cpuinfo")
+                    .read_text(encoding="utf-8")
+                    .splitlines()
                     if "model name" in x
                 ),
                 platform.processor(),
@@ -89,7 +91,7 @@ class ExperimentRunner:
         for key in ["cpu.max", "memory.max"]:
             path = Path("/sys/fs/cgroup") / key
             if path.exists():
-                env[key] = path.read_text().strip()
+                env[key] = path.read_text(encoding="utf-8").strip()
         if any(s not in ("S4", "S5") for s in self.config.strategies):
             tags = self.client.check()["models"]
             env["model"] = next(
@@ -105,7 +107,7 @@ class ExperimentRunner:
         return env
 
     def emit(self, kind, data):
-        with (self.run_dir / (kind + ".jsonl")).open("a") as f:
+        with (self.run_dir / (kind + ".jsonl")).open("a", encoding="utf-8") as f:
             print(json.dumps({**self.key, **data}, ensure_ascii=False), file=f)
 
     def generate(self, b, strategy, repeat):
@@ -242,7 +244,10 @@ class ExperimentRunner:
             if p.is_file()
         }
         if self.resume:
-            if yaml.safe_load(config_path.read_text()) != cfg.model_dump():
+            if (
+                yaml.safe_load(config_path.read_text(encoding="utf-8"))
+                != cfg.model_dump()
+            ):
                 raise ValueError("resume configuration mismatch")
         else:
             root.mkdir(parents=True)
@@ -253,14 +258,14 @@ class ExperimentRunner:
         with self.sandbox:
             env = {**self.environment(), "hashes": hashes}
             if self.resume:
-                old = json.loads(env_path.read_text())
+                old = json.loads(env_path.read_text(encoding="utf-8"))
                 if any(
                     old.get(k) != env.get(k)
                     for k in ("hashes", "model", "image_id", "ollama")
                 ):
                     raise ValueError("resume environment mismatch")
                 env = old
-                checkpoint = json.loads(state.read_text())
+                checkpoint = json.loads(state.read_text(encoding="utf-8"))
                 rows = checkpoint["rows"]
                 for path, size in zip(files, checkpoint["sizes"], strict=True):
                     if path.stat().st_size < size:
@@ -300,7 +305,7 @@ class ExperimentRunner:
                 ):
                     raise ValueError("baseline changed")
                 if existing and cfg.advanced:
-                    with files[0].open() as stream:
+                    with files[0].open(encoding="utf-8") as stream:
                         records = [json.loads(line) for line in stream]
                     saved = {
                         r["mutant_id"]: r["status"]

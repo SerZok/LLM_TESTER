@@ -37,5 +37,11 @@
       "after": "!="
     }
   ],
-  "extra": []
+  "extra": [
+    {
+      "kind": "inversion",
+      "before": "role == 2 || role == 1 && owner == 1",
+      "after": "!(role == 2 || role == 1 && owner == 1)"
+    }
+  ]
 }

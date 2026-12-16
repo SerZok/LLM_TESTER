@@ -1,0 +1,34 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #17324D
+skinparam arrowColor #396684
+skinparam backgroundColor white
+skinparam titleFontColor #123955
+skinparam titleFontSize 19
+skinparam padding 5
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+title 07   /   S6 — обратная связь после каждой итерации
+start
+:Взять общие цели и пустую историю;
+while (Есть цель, квота и доступные запуски?) is (да)
+  :Выбрать выжившего мутанта;
+  :Передать условие DCMF и известные ограничения,\nисторию входов и наблюдаемые ответы;
+  :Запросить очередную порцию у Ollama;
+  while (Есть входы в порции?) is (да)
+    if (Новый допустимый вход\nи достаточно запусков?) then (да)
+      :Получить ответ оригинала и выживших мутантов;
+      :Убрать обнаруженные цели;
+      #D6F4EC:Добавить вывод и статус в историю;
+    else (нет)
+      :Записать дубликат, ошибку или пропуск;
+    endif
+  endwhile (нет)
+  :Учесть итерацию, запрос и токены;
+endwhile (нет)
+:Сохранить результат S6;
+stop
+@enduml

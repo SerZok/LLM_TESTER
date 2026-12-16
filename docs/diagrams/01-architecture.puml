@@ -14,11 +14,11 @@ skinparam classAttributeIconSize 0
 title 01   /   Из чего состоит стенд DCMF
 actor "Исследователь" as user
 component "Командная строка\ncli.py" as cli
-file "Профиль YAML\nSmoke или Pilot" as cfg
+file "Профиль YAML\nQuick, Main, Extended" as cfg
 component "ExperimentRunner\nУправление экспериментом" as runner #D6F4EC
 component "Benchmark\nПодготовка и оценка" as bench
-component "Генерация входов\nS0–S3  ·  промпты\nS4  ·  граничные значения" as gen
-component "Отчётность\nreporting.py" as rep
+component "Trial  ·  S0–S7\nБюджет, генерация и обратная связь" as gen
+component "Отчётность\nanalysis_report.py" as rep
 folder "benchmarks/\nКод, спецификация,\nтесты, оракул, диапазоны" as files
 component "Мутации и условия\nmutation.py\ndifferential.py" as mut
 node "Docker без сети\nGCC и программы C++" as box #FFF1D6
@@ -33,7 +33,8 @@ runner --> rep : строит отчёт
 bench --> files : читает
 bench --> mut : создаёт мутантов
 bench --> box : через CppSandbox
-gen --> llm : только S0–S3
+gen -left-> bench : проверяет входы
+gen --> llm : S0–S3, S6 и S7
 rep --> out : сводка и графики
 runner ..> out : журналы и метрики
 @enduml

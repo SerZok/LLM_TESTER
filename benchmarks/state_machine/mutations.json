@@ -13,11 +13,5 @@
       "after": "<="
     }
   ],
-  "extra": [
-    {
-      "kind": "inversion",
-      "before": "event == 1",
-      "after": "!(event == 1)"
-    }
-  ]
+  "extra": []
 }

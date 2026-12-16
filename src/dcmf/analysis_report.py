@@ -17,9 +17,12 @@ def aggregate(data):
     summary["ms_sd"] = by_program.final_mutation_score.std()
     macro = summary.groupby(groups).mean()
     macro["macro_ms"] = macro.final_mutation_score
-    macro["pooled_ms"] = 100 * macro.killed_final / macro.denominator
+    totals = summary.groupby(groups)[
+        ["killed_final", "killed_initial", "denominator"]
+    ].sum()
+    macro["pooled_ms"] = 100 * totals.killed_final / totals.denominator
     macro["macro_initial"] = macro.initial_mutation_score
-    macro["pooled_initial"] = 100 * macro.killed_initial / macro.denominator
+    macro["pooled_initial"] = 100 * totals.killed_initial / totals.denominator
     macro["programs"] = summary.groupby(groups).size()
     return summary.reset_index(), macro.reset_index()
 
@@ -71,6 +74,34 @@ def mutation_table(root, frame):
     ].sum()
     total["gain"] = 100 * total.additional_killed / total.denominator
     return total
+
+
+def score_curve(root, frame):
+    """Use every measured prefix, never extrapolate past the actual stop."""
+    trials = {
+        (r.budget, r.program_id, r.strategy, r.repeat): r for r in frame.itertuples()
+    }
+    points = [(*k, 0, r.initial_mutation_score) for k, r in trials.items()]
+    with (root / "generated_tests.jsonl").open(encoding="utf-8") as stream:
+        for line in stream:
+            event = json.loads(line)
+            key = tuple(
+                event[c] for c in ("budget", "program_id", "strategy", "repeat")
+            )
+            if key not in trials:
+                continue
+            r = trials[key]
+            score = (
+                100 * (r.killed_initial + event["additional_killed"]) / r.denominator
+            )
+            points.append((*key, event["proposal"], score))
+    raw = pd.DataFrame(
+        points,
+        columns=["budget", "program_id", "strategy", "repeat", "proposed_tests", "ms"],
+    )
+    return raw.groupby(["budget", "proposed_tests", "strategy"], as_index=False).agg(
+        mean_ms=("ms", "mean"), observations=("ms", "size")
+    )
 
 
 def render(root, name, title, wide, lines=False):
@@ -127,8 +158,8 @@ def report(root, data):
         f"Профиль **{cfg['run_name']}**. Программ — {len(cfg['benchmark_ids'])}, повторов — {cfg['repeats']}. "
         f"Завершено {len(frame)} из {len(data)} записанных испытаний.",
         f"Модель {cfg['ollama']['model']}, температура {cfg['ollama']['temperature']}, базовый seed {cfg['ollama']['seed']}. "
-        f"Лимиты на испытание — {cfg['max_requests']} запросов, {cfg['max_iterations']} итераций S6, "
-        f"{cfg['max_executions'] or 'без ограничения'} запусков C++.",
+        f"Лимит запросов — {cfg['max_requests']}. Лимит итераций S6 — {cfg['max_iterations']}. "
+        f"Лимит запусков C++ — {cfg['max_executions'] or 'без ограничения'}.",
         f"Ревизия {env.get('git_commit')}. Версия Ollama {env.get('ollama', {}).get('version', '—')}.",
         "",
         "В среднее MS каждая программа входит с одинаковым весом. Общий MS взвешен по числу учитываемых мутантов программы. "
@@ -190,14 +221,16 @@ def report(root, data):
     plot("quality", "Среднее число предложений · бюджет и стратегия", quality)
     plot("tokens", "Токены на испытание · бюджет входов", table(overall, "tokens"))
     plot("time", "Время испытания, с · бюджет входов", table(overall, "total_seconds"))
-    curve = frame.groupby(
-        ["proposed_tests", "strategy"], as_index=False
-    ).final_mutation_score.mean()
+    curve = score_curve(root, frame)
     export(root, "curve", curve)
+    wide = curve.pivot(
+        index="proposed_tests", columns=["strategy", "budget"], values="mean_ms"
+    )
+    wide.columns = [f"{strategy} · {budget}" for strategy, budget in wide.columns]
     plot(
         "curve",
-        "Итоговый MS, % · фактическое число предложений",
-        table(curve, "final_mutation_score", "proposed_tests"),
+        "Средний MS, % после каждого предложения · стратегия и бюджет",
+        wide,
         True,
     )
     plot(
@@ -219,7 +252,7 @@ def report(root, data):
             pairs.groupby(level=[0, 1]).mean(),
         )
     lines += [
-        "График по числу предложений группирует итоговые наблюдения. Состав программ в точках может различаться. "
+        "Кривая MS учитывает все предложения, включая ошибочные и повторные. В каждой точке участвуют только дошедшие до неё испытания. Число наблюдений указано в curve.csv. "
         "При одном повторе разброс не определён. Сопоставление стратегий носит описательный характер."
     ]
     (root / "report.md").write_text("\n".join(lines), encoding="utf-8")

@@ -32,7 +32,12 @@ def test_domains(path):
     for text in inputs:
         assert isinstance(oracle(normalize(meta, text)), str)
     if path in NEW:
+        initial = {
+            normalize(meta, x["input"])
+            for x in json.loads((path / "initial_tests.json").read_text())
+        }
         for check in json.loads((path / "verification.json").read_text()):
+            assert normalize(meta, check["input"]) not in initial
             assert oracle(check["input"]) == check["expected"]
         manifest = json.loads((path / "mutations.json").read_text())
         assert manifest["automatic"] == [
