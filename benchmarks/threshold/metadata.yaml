@@ -1,0 +1,6 @@
+program_id: threshold
+seed: 42
+input_ranges:
+  - name: score
+    min: 0
+    max: 100

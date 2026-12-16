@@ -1,0 +1,2 @@
+[console_scripts]
+dcmf = dcmf.cli:main

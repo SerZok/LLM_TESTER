@@ -1,0 +1,6 @@
+program_id: interval
+seed: 43
+input_ranges:
+  - name: x
+    min: 0
+    max: 100

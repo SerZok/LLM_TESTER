@@ -1,0 +1,9 @@
+program_id: discount
+seed: 45
+input_ranges:
+  - name: amount
+    min: 0
+    max: 1000
+  - name: is_member
+    min: 0
+    max: 1

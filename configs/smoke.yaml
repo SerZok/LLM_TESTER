@@ -1,0 +1,7 @@
+run_name: smoke
+benchmark_ids: [threshold]
+strategies: [S0, S1, S2, S3, S4]
+repeats: 1
+target_mutant_limit: 3
+max_requests: 3
+max_generated_tests: 10

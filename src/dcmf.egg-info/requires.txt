@@ -1,0 +1,7 @@
+pydantic>=2
+PyYAML>=6
+pandas>=2
+matplotlib>=3
+
+[test]
+pytest>=8

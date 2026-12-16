@@ -1,0 +1,12 @@
+program_id: triangle
+seed: 44
+input_ranges:
+  - name: a
+    min: 1
+    max: 20
+  - name: b
+    min: 1
+    max: 20
+  - name: c
+    min: 1
+    max: 20

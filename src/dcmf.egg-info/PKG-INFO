@@ -1,0 +1,11 @@
+Metadata-Version: 2.4
+Name: dcmf
+Version: 0.1.0
+Summary: Differential Context Mutation Feedback experimental framework
+Requires-Python: >=3.11
+Requires-Dist: pydantic>=2
+Requires-Dist: PyYAML>=6
+Requires-Dist: pandas>=2
+Requires-Dist: matplotlib>=3
+Provides-Extra: test
+Requires-Dist: pytest>=8; extra == "test"

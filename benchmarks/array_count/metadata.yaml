@@ -1,0 +1,6 @@
+program_id: array_count
+seed: 46
+input_ranges:
+  - name: n
+    min: 0
+    max: 20
