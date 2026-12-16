@@ -123,3 +123,46 @@ def mutate_file(
     path = Path(path)
     pid = program_id or path.parent.name
     return mutate_source(path.read_text(encoding="utf-8"), pid, limit)
+
+
+def extended_mutants(path):
+    """Use reviewed single-site edits only, no global arithmetic replacement."""
+    import json
+
+    path = Path(path)
+    source = path.read_text(encoding="utf-8")
+    program = path.parent.name
+    mutants = mutate_source(source, program)
+    for m in mutants:
+        line = source.splitlines()[m.source_line - 1].lstrip()
+        if line.startswith(("for (", "while (")):
+            m.mutation_type = "loop"
+    manifest = path.with_name("mutations.json")
+    if not manifest.exists():
+        return mutants
+    for edit in json.loads(manifest.read_text(encoding="utf-8"))["extra"]:
+        a, b, kind = edit["before"], edit["after"], edit["kind"]
+        if (
+            source.count(a) != 1
+            or a == b
+            or kind not in ("inversion", "arithmetic", "constant")
+        ):
+            raise ValueError(f"ambiguous or unsupported mutation {edit}")
+        pos = source.index(a)
+        changed = source[:pos] + b + source[pos + len(a) :]
+        digest = hashlib.sha256(changed.encode()).hexdigest()[:12]
+        mutants.append(
+            Mutant(
+                mutant_id=program + "_" + digest,
+                program_id=program,
+                mutation_type=kind,
+                original_operator=a,
+                mutated_operator=b,
+                original_expression=a,
+                mutated_expression=b,
+                source_line=source.count("\n", 0, pos) + 1,
+                position=pos,
+                source_code=changed,
+            )
+        )
+    return mutants

@@ -1,0 +1,18 @@
+[
+  {
+    "input": "1000\n",
+    "expected": "0"
+  },
+  {
+    "input": "5000\n",
+    "expected": "400"
+  },
+  {
+    "input": "5005\n",
+    "expected": "401"
+  },
+  {
+    "input": "100000\n",
+    "expected": "19400"
+  }
+]

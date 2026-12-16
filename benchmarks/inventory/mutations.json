@@ -1,0 +1,17 @@
+{
+  "automatic": [
+    {
+      "line": 9,
+      "position": 200,
+      "before": ">=",
+      "after": ">"
+    }
+  ],
+  "extra": [
+    {
+      "kind": "arithmetic",
+      "before": "stock + incoming",
+      "after": "stock - incoming"
+    }
+  ]
+}

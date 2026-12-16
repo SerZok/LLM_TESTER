@@ -1,0 +1,12 @@
+program_id: state_machine
+input_ranges:
+- name: state
+  min: 0
+  max: 2
+- name: event
+  min: 0
+  max: 1
+kind: scalar
+dependencies: ''
+depth: 1
+loop: false

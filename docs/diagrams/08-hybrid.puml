@@ -1,0 +1,29 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #17324D
+skinparam arrowColor #396684
+skinparam backgroundColor white
+skinparam titleFontColor #123955
+skinparam titleFontSize 19
+skinparam padding 5
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+title 08   /   S7 — общий бюджет двух этапов
+start
+:Выделить долю входов на поиск границ;
+:Сгенерировать входы методом S4;
+:Проверить входы и обновить список выживших;
+if (Остались цели DCMF, входы\nи доступные запуски?) then (да)
+  :Распределить остаток квоты между целями;
+  :Запросить входы у модели с контекстом DCMF;
+  :Исключить повторы обоих этапов;
+  :Оценить новые входы в пределах остатка;
+else (нет)
+  :Пропустить обращения к модели;
+endif
+#D6F4EC:Учесть суммарные затраты и уникальные обнаружения;
+stop
+@enduml

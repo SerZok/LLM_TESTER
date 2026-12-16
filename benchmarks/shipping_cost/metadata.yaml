@@ -1,0 +1,12 @@
+program_id: shipping_cost
+input_ranges:
+- name: weight
+  min: 1
+  max: 50
+- name: distance
+  min: 0
+  max: 500
+kind: scalar
+dependencies: ''
+depth: 1
+loop: false

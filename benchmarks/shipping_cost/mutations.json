@@ -1,0 +1,28 @@
+{
+  "automatic": [
+    {
+      "line": 9,
+      "position": 165,
+      "before": ">=",
+      "after": ">"
+    },
+    {
+      "line": 10,
+      "position": 201,
+      "before": ">",
+      "after": ">="
+    }
+  ],
+  "extra": [
+    {
+      "kind": "constant",
+      "before": "cost += 50",
+      "after": "cost += 51"
+    },
+    {
+      "kind": "arithmetic",
+      "before": "cost += 80",
+      "after": "cost -= 80"
+    }
+  ]
+}

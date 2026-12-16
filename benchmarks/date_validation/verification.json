@@ -1,0 +1,18 @@
+[
+  {
+    "input": "2000 2 29\n",
+    "expected": "YES"
+  },
+  {
+    "input": "1900 2 29\n",
+    "expected": "NO"
+  },
+  {
+    "input": "2020 4 30\n",
+    "expected": "YES"
+  },
+  {
+    "input": "2021 2 30\n",
+    "expected": "NO"
+  }
+]

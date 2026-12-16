@@ -1,0 +1,46 @@
+run_name: main
+benchmark_ids:
+- access_control
+- array_count
+- array_minmax
+- array_statistics
+- bank_transaction
+- binary_search
+- date_validation
+- discount
+- interval
+- inventory
+- leap_year
+- matrix_search
+- password_validation
+- schedule_overlap
+- shipping_cost
+- state_machine
+- string_validation
+- tax_calculator
+- threshold
+- triangle
+strategies:
+- S0
+- S1
+- S2
+- S3
+- S4
+- S5
+- S6
+- S7
+repeats: 3
+budgets:
+- 8
+max_requests: 4
+max_iterations: 4
+max_executions: 80
+extended_mutations: true
+exhaustive_limit: 12
+boundary_fraction: 0.5
+ollama:
+  num_predict: 512
+  num_ctx: 4096
+  seed: 42
+  temperature: 0.2
+  enforce_quota: true

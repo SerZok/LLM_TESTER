@@ -1,0 +1,29 @@
+{
+  "automatic": [
+    {
+      "line": 8,
+      "position": 159,
+      "before": "<=",
+      "after": "<"
+    },
+    {
+      "line": 8,
+      "position": 170,
+      "before": "&&",
+      "after": "||"
+    },
+    {
+      "line": 8,
+      "position": 180,
+      "before": "<=",
+      "after": "<"
+    }
+  ],
+  "extra": [
+    {
+      "kind": "arithmetic",
+      "before": "balance - amount",
+      "after": "balance + amount"
+    }
+  ]
+}

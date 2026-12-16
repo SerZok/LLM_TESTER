@@ -1,0 +1,16 @@
+[
+  {
+    "budget":3,
+    "program_id":"interval",
+    "repeat":1,
+    "S4":100.0,
+    "S7":66.6666666667
+  },
+  {
+    "budget":3,
+    "program_id":"shipping_cost",
+    "repeat":1,
+    "S4":100.0,
+    "S7":100.0
+  }
+]

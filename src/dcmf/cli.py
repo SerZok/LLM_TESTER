@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .config import load_config
 from .experiment import ExperimentRunner
-from .mutation import mutate_file
+from .mutation import extended_mutants, mutate_file
 from .oracle import load_oracle
 from .reporting import generate_report
 
@@ -42,7 +42,13 @@ def _validate(workspace: Path) -> int:
             continue
         try:
             json.loads((benchmark / "initial_tests.json").read_text(encoding="utf-8"))
-            load_oracle(benchmark / "oracle.py")
+            oracle = load_oracle(benchmark / "oracle.py")
+            verification = benchmark / "verification.json"
+            if verification.exists():
+                for test in json.loads(verification.read_text(encoding="utf-8")):
+                    if oracle(test["input"]) != test["expected"]:
+                        raise ValueError("oracle mismatch on verification case")
+                extended_mutants(benchmark / "program.cpp")
             mutants = mutate_file(benchmark / "program.cpp", benchmark.name)
             if not mutants:
                 errors.append(f"{benchmark.name}: no mutants generated")
@@ -56,12 +62,12 @@ def _validate(workspace: Path) -> int:
     return 0
 
 
-def _mutate(workspace: Path, program_id: str) -> int:
+def _mutate(workspace: Path, program_id: str, extended=False) -> int:
     path = workspace / "benchmarks" / program_id / "program.cpp"
     if not path.exists():
         print(f"Unknown benchmark: {program_id}")
         return 1
-    mutants = mutate_file(path, program_id)
+    mutants = extended_mutants(path) if extended else mutate_file(path, program_id)
     print(
         json.dumps(
             [mutant.model_dump() for mutant in mutants], ensure_ascii=False, indent=2
@@ -77,6 +83,7 @@ def main(argv: list[str] | None = None) -> int:
     subcommands.add_parser("validate")
     mutate_parser = subcommands.add_parser("mutate")
     mutate_parser.add_argument("program")
+    mutate_parser.add_argument("--extended", action="store_true")
     experiment_parser = subcommands.add_parser("experiment")
     experiment_parser.add_argument("--config", required=True)
     experiment_parser.add_argument(
@@ -92,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "validate":
         return _validate(workspace)
     if args.command == "mutate":
-        return _mutate(workspace, args.program)
+        return _mutate(workspace, args.program, args.extended)
     if args.command == "experiment":
         config = load_config(args.config)
         runner = ExperimentRunner(config, workspace, resume_dir=args.resume)

@@ -11,7 +11,7 @@ skinparam roundcorner 12
 skinparam componentStyle rectangle
 skinparam defaultFontSize 14
 skinparam classAttributeIconSize 0
-title 04   /   Как один вход обнаруживает мутанта Threshold
+title 04   /   Пример Pilot   ·   Как один вход обнаруживает мутанта Threshold
 hide footbox
 participant "ExperimentRunner" as R
 participant "Ollama" as M #FFF1D6

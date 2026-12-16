@@ -1,0 +1,47 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #17324D
+skinparam arrowColor #396684
+skinparam backgroundColor white
+skinparam titleFontColor #123955
+skinparam titleFontSize 19
+skinparam padding 5
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+title 09   /   Последовательность эксперимента
+hide footbox
+participant "ExperimentRunner" as R
+participant "Benchmark" as B
+participant "Trial" as T
+participant "Ollama" as L
+participant "Docker" as D
+participant "results/" as F
+R -> D : Запустить контейнер без сети
+R -> F : Сохранить параметры или восстановить состояние
+loop Программа
+  R -> B : Создать общую базовую линию
+  B -> D : Проверить исходник и мутантов
+  B --> R : Статусы и фиксированный знаменатель
+  loop Бюджет × повтор × стратегия
+    R -> T : Начать незавершённое испытание
+    loop Порция входов
+      opt Стратегия использует модель
+        T -> L : Контекст, квота и seed
+        L --> T : Входы и затраты
+      end
+      T -> B : Проверить новые входы по оракулу
+      B -> D : Запустить оригинал и мутантов
+      D --> B : Ответы и статусы
+      B --> T : Наблюдаемые различия
+      T -> F : Записать события через Runner
+    end
+    T --> R : Метрики испытания
+    R -> F : Обновить контрольную точку
+  end
+end
+R -> D : Удалить контейнер
+R -> F : Сформировать сводки и графики
+@enduml

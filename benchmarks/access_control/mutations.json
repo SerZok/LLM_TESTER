@@ -1,0 +1,47 @@
+{
+  "automatic": [
+    {
+      "line": 9,
+      "position": 177,
+      "before": "==",
+      "after": "!="
+    },
+    {
+      "line": 10,
+      "position": 202,
+      "before": "==",
+      "after": "!="
+    },
+    {
+      "line": 10,
+      "position": 207,
+      "before": "||",
+      "after": "&&"
+    },
+    {
+      "line": 10,
+      "position": 215,
+      "before": "==",
+      "after": "!="
+    },
+    {
+      "line": 10,
+      "position": 220,
+      "before": "&&",
+      "after": "||"
+    },
+    {
+      "line": 10,
+      "position": 229,
+      "before": "==",
+      "after": "!="
+    }
+  ],
+  "extra": [
+    {
+      "kind": "inversion",
+      "before": "role == 2 || role == 1 && owner == 1",
+      "after": "!(role == 2 || role == 1 && owner == 1)"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+program_id: access_control
+input_ranges:
+- name: role
+  min: 0
+  max: 2
+- name: owner
+  min: 0
+  max: 1
+- name: active
+  min: 0
+  max: 1
+kind: scalar
+dependencies: ''
+depth: 2
+loop: false

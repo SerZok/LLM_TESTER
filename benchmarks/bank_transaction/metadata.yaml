@@ -1,0 +1,15 @@
+program_id: bank_transaction
+input_ranges:
+- name: balance
+  min: 0
+  max: 1000
+- name: amount
+  min: 1
+  max: 1000
+- name: limit
+  min: 1
+  max: 500
+kind: scalar
+dependencies: ''
+depth: 1
+loop: false
