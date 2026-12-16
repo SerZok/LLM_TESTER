@@ -1,0 +1,9 @@
+program_id: password_validation
+input_ranges:
+- name: length
+  min: 1
+  max: 16
+kind: word
+dependencies: length — длина строки.
+depth: 2
+loop: true

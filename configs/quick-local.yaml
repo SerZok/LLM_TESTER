@@ -1,0 +1,31 @@
+run_name: quick
+benchmark_ids:
+- interval
+- shipping_cost
+strategies:
+- S0
+- S1
+- S2
+- S3
+- S4
+- S5
+- S6
+- S7
+repeats: 1
+budgets:
+- 3
+max_requests: 2
+max_iterations: 2
+max_executions: 12
+extended_mutations: true
+exhaustive_limit: 12
+boundary_fraction: 0.5
+ollama:
+  num_predict: 128
+  num_ctx: 4096
+  seed: 42
+  temperature: 0.2
+  enforce_quota: true
+sandbox:
+  image: dcmf-local:gcc14
+  cgroups: false

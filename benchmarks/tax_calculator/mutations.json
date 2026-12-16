@@ -1,0 +1,28 @@
+{
+  "automatic": [
+    {
+      "line": 9,
+      "position": 140,
+      "before": ">",
+      "after": ">="
+    },
+    {
+      "line": 10,
+      "position": 201,
+      "before": ">",
+      "after": ">="
+    }
+  ],
+  "extra": [
+    {
+      "kind": "arithmetic",
+      "before": "400 +",
+      "after": "400 -"
+    },
+    {
+      "kind": "constant",
+      "before": "/ 5",
+      "after": "/ 6"
+    }
+  ]
+}

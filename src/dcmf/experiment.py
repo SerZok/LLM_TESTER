@@ -17,14 +17,15 @@ import yaml
 
 from .config import ExperimentConfig
 from .differential import build_context
+from .domains import normalize
 from .evaluator import Benchmark
 from .metrics import mutation_score
 from .ollama_client import OllamaClient, OllamaError
-from .oracle import canonical
 from .prompts import prompt_for_strategy
 from .reporting import generate_report
 from .sandbox import CppSandbox
 from .strategies import deterministic_tests
+from .trial import Trial
 
 
 def command(*args):
@@ -89,7 +90,7 @@ class ExperimentRunner:
             path = Path("/sys/fs/cgroup") / key
             if path.exists():
                 env[key] = path.read_text().strip()
-        if any(s != "S4" for s in self.config.strategies):
+        if any(s not in ("S4", "S5") for s in self.config.strategies):
             tags = self.client.check()["models"]
             env["model"] = next(
                 (m for m in tags if m["name"] in (cfg.model, cfg.model + ":latest")),
@@ -162,7 +163,7 @@ class ExperimentRunner:
             try:
                 if not isinstance(item, dict) or set(item) != {"input"}:
                     raise ValueError("invalid test schema")
-                text = canonical(item["input"])
+                text = normalize(b.metadata, item["input"])
                 expected = b.oracle(text)
             except (ValueError, TypeError):
                 status = "invalid"
@@ -280,45 +281,65 @@ class ExperimentRunner:
                         writer.writerows(rows)
 
             save()
+            budgets = cfg.budgets or [cfg.max_generated_tests]
             for program in cfg.benchmark_ids:
                 self.key = {"program_id": program, "strategy": "initial", "repeat": 0}
                 existing = [r for r in rows if r["program_id"] == program]
-                if len(existing) == cfg.repeats * len(cfg.strategies):
+                if len(existing) == cfg.repeats * len(cfg.strategies) * len(budgets):
                     continue
                 b = Benchmark(
                     benchmarks / program,
                     self.sandbox,
                     cfg.target_mutant_limit,
                     (lambda *_: None) if existing else self.emit,
+                    config=cfg,
                 )
                 if existing and (
                     b.denominator != existing[0]["denominator"]
                     or b.killed != existing[0]["killed_initial"]
                 ):
                     raise ValueError("baseline changed")
-                for repeat in range(1, cfg.repeats + 1):
-                    for strategy in cfg.strategies:
-                        self.key = {
-                            "program_id": program,
-                            "strategy": strategy,
-                            "repeat": repeat,
-                        }
-                        if any(
-                            r["repeat"] == repeat and r["strategy"] == strategy
-                            for r in existing
-                        ):
-                            continue
-                        row = self.trial(b, strategy, repeat)
-                        rows.append(row)
-                        save()
-                        print(
-                            program,
-                            repeat,
-                            strategy,
-                            row["additional_killed"],
-                            round(row["total_seconds"], 2),
-                            flush=True,
-                        )
+                if existing and cfg.advanced:
+                    with files[0].open() as stream:
+                        records = [json.loads(line) for line in stream]
+                    saved = {
+                        r["mutant_id"]: r["status"]
+                        for r in records
+                        if r["program_id"] == program
+                    }
+                    if saved != b.baseline:
+                        raise ValueError("mutant statuses changed")
+                for budget in budgets:
+                    for repeat in range(1, cfg.repeats + 1):
+                        for strategy in cfg.strategies:
+                            self.key = {
+                                "program_id": program,
+                                "strategy": strategy,
+                                "repeat": repeat,
+                            }
+                            if cfg.advanced:
+                                self.key["budget"] = budget
+                            if any(
+                                all(r[k] == v for k, v in self.key.items())
+                                for r in existing
+                            ):
+                                continue
+                            row = (
+                                Trial(self, b, strategy, repeat, budget).run()
+                                if cfg.advanced
+                                else self.trial(b, strategy, repeat)
+                            )
+                            rows.append(row)
+                            save()
+                            print(
+                                program,
+                                budget,
+                                repeat,
+                                strategy,
+                                row["additional_killed"],
+                                round(row["total_seconds"], 2),
+                                flush=True,
+                            )
         env["experiment_seconds"] = (
             env.get("experiment_seconds", 0) + time.monotonic() - started
         )

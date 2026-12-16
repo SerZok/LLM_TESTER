@@ -1,0 +1,23 @@
+{
+  "automatic": [
+    {
+      "line": 8,
+      "position": 136,
+      "before": "==",
+      "after": "!="
+    },
+    {
+      "line": 9,
+      "position": 172,
+      "before": "<",
+      "after": "<="
+    }
+  ],
+  "extra": [
+    {
+      "kind": "inversion",
+      "before": "event == 1",
+      "after": "!(event == 1)"
+    }
+  ]
+}

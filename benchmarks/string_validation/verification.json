@@ -1,0 +1,18 @@
+[
+  {
+    "input": "a12\n",
+    "expected": "YES"
+  },
+  {
+    "input": "1xx\n",
+    "expected": "NO"
+  },
+  {
+    "input": "abcdefghijk\n",
+    "expected": "NO"
+  },
+  {
+    "input": "z1\n",
+    "expected": "NO"
+  }
+]

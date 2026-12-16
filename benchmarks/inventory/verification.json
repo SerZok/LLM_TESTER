@@ -1,0 +1,14 @@
+[
+  {
+    "input": "0 1 1\n",
+    "expected": "0"
+  },
+  {
+    "input": "1 2 4\n",
+    "expected": "SHORT"
+  },
+  {
+    "input": "100 100 200\n",
+    "expected": "0"
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "input": "1900\n",
+    "expected": "NO"
+  },
+  {
+    "input": "2000\n",
+    "expected": "YES"
+  },
+  {
+    "input": "2100\n",
+    "expected": "NO"
+  },
+  {
+    "input": "1600\n",
+    "expected": "YES"
+  }
+]

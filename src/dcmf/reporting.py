@@ -12,6 +12,10 @@ def generate_report(run_dir):
     figures = root / "figures"
     figures.mkdir(exist_ok=True)
     data = pd.read_csv(root / "metrics.csv")
+    if "budget" in data.columns:
+        from .analysis_report import report
+
+        return report(root, data)
     frame = data[data.complete].copy()
     frame["tokens"] = frame.prompt_eval_count + frame.eval_count
     frame.loc[frame.missing_usage > 0, "tokens"] = float("nan")

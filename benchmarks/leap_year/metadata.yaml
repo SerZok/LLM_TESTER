@@ -1,0 +1,9 @@
+program_id: leap_year
+input_ranges:
+- name: year
+  min: 1600
+  max: 2400
+kind: scalar
+dependencies: a, b, c — остатки от деления года на 4, 100, 400.
+depth: 1
+loop: false

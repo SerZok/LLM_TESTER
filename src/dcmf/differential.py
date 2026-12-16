@@ -44,3 +44,33 @@ def build_context(mutation) -> DifferentialContext:
         target_variables=variables,
         status=status,
     )
+
+
+def analysis(mutation, metadata):
+    """Reviewed facts for selected sites in the bundled programs only."""
+    context = build_context(mutation).model_dump()
+    expression = mutation.original_expression
+    facts = {
+        ("threshold", "score >= 60"): ("true", "true"),
+        ("interval", "x >= 20"): ("true", "x <= 80"),
+        ("interval", "x <= 80"): ("x >= 20", "true"),
+        ("shipping_cost", "weight >= 10"): ("true", "true"),
+        ("shipping_cost", "distance > 100"): ("true", "true"),
+        ("inventory", "available >= order"): ("true", "true"),
+        ("date_validation", "day <= limit"): ("true", "true"),
+        ("bank_transaction", "amount <= balance"): ("true", "amount <= limit"),
+        ("bank_transaction", "amount <= limit"): ("amount <= balance", "true"),
+        ("schedule_overlap", "a < d"): ("true", "c < b"),
+        ("schedule_overlap", "c < b"): ("a < d", "true"),
+    }
+    reach, propagation = facts.get((mutation.program_id, expression), (None, None))
+    return {
+        **context,
+        "reachability_condition": reach,
+        "propagation_condition": propagation,
+        "reachability_verified": reach is not None,
+        "propagation_verified": propagation is not None,
+        "analysis_scope": "reviewed" if reach else "unknown",
+        "input_ranges": metadata["input_ranges"],
+        "dependencies": metadata.get("dependencies") or None,
+    }

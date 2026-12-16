@@ -1,0 +1,14 @@
+[
+  {
+    "input": "1 2 2 3\n",
+    "expected": "NO"
+  },
+  {
+    "input": "3 6 1 3\n",
+    "expected": "NO"
+  },
+  {
+    "input": "0 24 0 24\n",
+    "expected": "YES"
+  }
+]

@@ -1,0 +1,15 @@
+program_id: date_validation
+input_ranges:
+- name: year
+  min: 1900
+  max: 2100
+- name: month
+  min: 1
+  max: 12
+- name: day
+  min: 1
+  max: 31
+kind: scalar
+dependencies: limit — число дней месяца с учётом года.
+depth: 2
+loop: false

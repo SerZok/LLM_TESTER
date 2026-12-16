@@ -1,0 +1,9 @@
+program_id: tax_calculator
+input_ranges:
+- name: income
+  min: 0
+  max: 100000
+kind: scalar
+dependencies: ''
+depth: 1
+loop: false

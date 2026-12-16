@@ -1,0 +1,14 @@
+[
+  {
+    "input": "10 10 10\n",
+    "expected": "0"
+  },
+  {
+    "input": "50 20 19\n",
+    "expected": "DENIED"
+  },
+  {
+    "input": "19 20 20\n",
+    "expected": "DENIED"
+  }
+]

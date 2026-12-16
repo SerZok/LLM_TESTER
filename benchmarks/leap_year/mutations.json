@@ -1,0 +1,41 @@
+{
+  "automatic": [
+    {
+      "line": 10,
+      "position": 191,
+      "before": "==",
+      "after": "!="
+    },
+    {
+      "line": 10,
+      "position": 196,
+      "before": "&&",
+      "after": "||"
+    },
+    {
+      "line": 10,
+      "position": 201,
+      "before": "!=",
+      "after": "=="
+    },
+    {
+      "line": 10,
+      "position": 206,
+      "before": "||",
+      "after": "&&"
+    },
+    {
+      "line": 10,
+      "position": 211,
+      "before": "==",
+      "after": "!="
+    }
+  ],
+  "extra": [
+    {
+      "kind": "constant",
+      "before": "year % 400",
+      "after": "year % 200"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "automatic": [
+    {
+      "line": 10,
+      "position": 164,
+      "before": ">",
+      "after": ">="
+    },
+    {
+      "line": 10,
+      "position": 169,
+      "before": "&&",
+      "after": "||"
+    },
+    {
+      "line": 10,
+      "position": 179,
+      "before": ">=",
+      "after": ">"
+    },
+    {
+      "line": 10,
+      "position": 184,
+      "before": "&&",
+      "after": "||"
+    },
+    {
+      "line": 10,
+      "position": 194,
+      "before": "<=",
+      "after": "<"
+    }
+  ],
+  "extra": []
+}

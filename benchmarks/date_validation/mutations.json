@@ -1,0 +1,23 @@
+{
+  "automatic": [
+    {
+      "line": 10,
+      "position": 233,
+      "before": "==",
+      "after": "!="
+    },
+    {
+      "line": 13,
+      "position": 335,
+      "before": "<=",
+      "after": "<"
+    }
+  ],
+  "extra": [
+    {
+      "kind": "constant",
+      "before": "year % 400",
+      "after": "year % 200"
+    }
+  ]
+}
